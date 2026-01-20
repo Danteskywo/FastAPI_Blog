@@ -1,10 +1,22 @@
 from fastapi import FastAPI
-from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from contextlib import asynccontextmanager
+
 from fastapi.staticfiles import StaticFiles
 
+from app.api.models import Base
+from app.database import engine
 
-app = FastAPI()
+async def lifespan(app: FastAPI):
+    print("Идет создание таблиц повелитель!")
+    Base.metadata.create_all(bind=engine)
+    print("Таблицы созданы повелитель!")
+    yield
+    print("Остановка приложения!")
+
+
+app = FastAPI(title="Blog",lifespan=lifespan)
 
 # Добавляем middleware для CORS
 #CORS — это механизм, который разрешает или запрещает
